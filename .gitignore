@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+media/
+db.sqlite3
+report_assets/
+report_render/
+*.pdf
+*.docx
+~$*

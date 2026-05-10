@@ -1,0 +1,141 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kittygram Family Tree</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="{% static 'api/css/app.css' %}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Kittygram">
+        <span class="brand-mark">KG</span>
+        <span>Kittygram</span>
+      </a>
+      <nav class="nav">
+        <a href="#cats">Коты</a>
+        <a href="#workspace">Древо</a>
+        <a href="/api/docs/swagger/">API Docs</a>
+      </nav>
+      <div class="session" id="sessionPanel">
+        <button class="ghost-button" data-open-login>Войти</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero kitty-hero">
+        <div class="hero-media" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow">Kittygram family graph</p>
+          <h1>Семейное древо котов без хаоса в карточках.</h1>
+          <p class="lead">Добавляй питомцев, связывай родителей и потомков, смотри предков, детей, братьев и сестер через REST API и веб-интерфейс.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#cats">Смотреть котов</a>
+            <button class="secondary-button" data-open-register>Создать аккаунт</button>
+          </div>
+        </div>
+        <div class="hero-metrics" aria-label="Статистика">
+          <div><strong id="metricCats">0</strong><span>cats</span></div>
+          <div><strong id="metricRelations">0</strong><span>relations</span></div>
+          <div><strong id="metricOwners">0</strong><span>owners</span></div>
+        </div>
+      </section>
+
+      <section class="control-strip" id="cats">
+        <div>
+          <p class="section-kicker">Catalog</p>
+          <h2>Коты Kittygram</h2>
+        </div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Поиск по имени, породе, окрасу">
+          <select id="genderFilter" aria-label="Пол">
+            <option value="">Любой пол</option>
+            <option value="female">Кошки</option>
+            <option value="male">Коты</option>
+            <option value="unknown">Неизвестно</option>
+          </select>
+          <select id="orderingFilter" aria-label="Сортировка">
+            <option value="name">По имени</option>
+            <option value="-created_at">Новые</option>
+            <option value="birth_date">По дате рождения</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="cats-grid" id="catsGrid" aria-live="polite"></section>
+
+      <section class="workspace" id="workspace">
+        <div class="workspace-header">
+          <div>
+            <p class="section-kicker">Operate</p>
+            <h2>Управление древом</h2>
+          </div>
+          <p id="workspaceHint">Войдите, чтобы добавить кота или связь родитель-потомок.</p>
+        </div>
+
+        <div class="workspace-grid">
+          <form class="panel" id="catForm">
+            <h3>Добавить кота</h3>
+            <div class="form-grid">
+              <label>Имя<input name="name" required placeholder="Луна"></label>
+              <label>Slug<input name="slug" required placeholder="luna"></label>
+              <label>Порода<input name="breed" placeholder="Мейн-кун"></label>
+              <label>Окрас<input name="color" placeholder="серебристый табби"></label>
+              <label>Пол<select name="gender"><option value="female">Кошка</option><option value="male">Кот</option><option value="unknown">Неизвестно</option></select></label>
+              <label>Дата рождения<input name="birth_date" type="date"></label>
+              <label class="wide">Описание<textarea name="bio" placeholder="Описание питомца и особенности линии"></textarea></label>
+              <label class="wide checkline"><input name="is_public" type="checkbox" checked> Публичная карточка</label>
+            </div>
+            <button class="primary-button" type="submit">Добавить кота</button>
+          </form>
+
+          <form class="panel" id="relationForm">
+            <h3>Связь в древе</h3>
+            <label>Родитель<select name="parent" required></select></label>
+            <label>Потомок<select name="child" required></select></label>
+            <label>Тип связи<select name="relation_type"><option value="mother">Мать</option><option value="father">Отец</option><option value="parent">Родитель</option></select></label>
+            <button class="secondary-button" type="submit">Связать</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="authModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="icon-button close" data-close-modal aria-label="Закрыть">×</button>
+      <div class="tabs">
+        <button class="tab active" data-auth-tab="login" type="button">Вход</button>
+        <button class="tab" data-auth-tab="register" type="button">Регистрация</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <label>Username<input name="username" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit">Войти</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label>Username<input name="username" autocomplete="username" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Имя<input name="first_name" autocomplete="given-name"></label>
+        <label>Фамилия<input name="last_name" autocomplete="family-name"></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
+        <label>Повтор password<input name="re_password" type="password" autocomplete="new-password" required></label>
+        <button class="primary-button" type="submit">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="catModal" aria-hidden="true">
+    <div class="modal-card event-detail">
+      <button class="icon-button close" data-close-cat aria-label="Закрыть">×</button>
+      <div id="catDetail"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{% static 'api/js/app.js' %}"></script>
+</body>
+</html>

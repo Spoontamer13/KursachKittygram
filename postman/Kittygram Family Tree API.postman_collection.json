@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "Kittygram Family Tree API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000"},
+    {"key": "access_token", "value": ""},
+    {"key": "cat_slug", "value": "luna"},
+    {"key": "parent_id", "value": "1"},
+    {"key": "child_id", "value": "3"}
+  ],
+  "item": [
+    {
+      "name": "1. Регистрация пользователя",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/users/",
+        "body": {"mode": "raw", "raw": "{\"username\":\"newcatuser\",\"email\":\"newcatuser@example.com\",\"password\":\"catpass12345\",\"re_password\":\"catpass12345\"}"}
+      }
+    },
+    {
+      "name": "2. Получение JWT",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/jwt/create/",
+        "body": {"mode": "raw", "raw": "{\"username\":\"catlover\",\"password\":\"catlover12345\"}"}
+      }
+    },
+    {
+      "name": "3. Создание кота",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/cats/",
+        "body": {"mode": "raw", "raw": "{\"name\":\"Персик\",\"slug\":\"persik\",\"breed\":\"Сибирская\",\"color\":\"рыжий\",\"gender\":\"male\",\"birth_date\":\"2023-03-10\",\"bio\":\"Новый кот в семейном древе Kittygram.\",\"is_public\":true}"}
+      }
+    },
+    {
+      "name": "4. Список котов",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/cats/?search=мейн&ordering=name"
+      }
+    },
+    {
+      "name": "5. Детали кота",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/cats/{{cat_slug}}/"
+      }
+    },
+    {
+      "name": "6. Создание связи родитель-потомок",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/cat-relations/",
+        "body": {"mode": "raw", "raw": "{\"parent\":{{parent_id}},\"child\":{{child_id}},\"relation_type\":\"mother\"}"}
+      }
+    },
+    {
+      "name": "7. Семейное древо кота",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/cats/{{cat_slug}}/family-tree/"
+      }
+    },
+    {
+      "name": "8. Предки кота",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/cats/{{cat_slug}}/ancestors/"
+      }
+    },
+    {
+      "name": "9. Потомки кота",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/cats/{{cat_slug}}/descendants/"
+      }
+    },
+    {
+      "name": "10. Ошибка parent == child, ожидаем 400",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{access_token}}"}],
+        "url": "{{base_url}}/api/cat-relations/",
+        "body": {"mode": "raw", "raw": "{\"parent\":{{child_id}},\"child\":{{child_id}},\"relation_type\":\"parent\"}"}
+      }
+    }
+  ]
+}
